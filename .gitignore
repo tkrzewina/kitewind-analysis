@@ -1,0 +1,5 @@
+kitewind.db*
+logs/
+.venv/
+__pycache__/
+local.json

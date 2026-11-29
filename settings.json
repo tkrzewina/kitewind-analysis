@@ -1,0 +1,136 @@
+{
+  "_note": "Public subset of the project settings: spots, analysis stations, categories and hypothesis definitions.",
+  "spots": {
+    "camber": {
+      "name": "Camber Sands, Red House",
+      "lat": 50.933,
+      "lon": 0.789,
+      "good_dirs_deg": [
+        [
+          135,
+          270
+        ]
+      ],
+      "good_dirs_label": "W -> SW -> S -> SE",
+      "station_id": 53,
+      "windguru_link": "https://www.windguru.cz/station/53"
+    },
+    "greatstone": {
+      "name": "Greatstone",
+      "lat": 50.97,
+      "lon": 0.96,
+      "good_dirs_deg": [
+        [
+          20,
+          165
+        ]
+      ],
+      "good_dirs_label": "NNE -> NE -> E -> SE",
+      "station_id": 2353,
+      "windguru_link": "https://www.windguru.cz/500657"
+    },
+    "minnis": {
+      "name": "Minnis Bay",
+      "lat": 51.38,
+      "lon": 1.28,
+      "good_dirs_deg": [
+        [
+          292,
+          360
+        ],
+        [
+          0,
+          68
+        ]
+      ],
+      "good_dirs_label": "NE -> N -> NW",
+      "station_id": 5866,
+      "windguru_link": "https://www.windguru.cz/500674"
+    }
+  },
+  "analysis_stations": {
+    "littlehampton": {
+      "name": "The Beach Watersports, Littlehampton",
+      "lat": 50.803,
+      "lon": -0.534,
+      "good_dirs_deg": [
+        [
+          95,
+          255
+        ]
+      ],
+      "station_id": 15219,
+      "windguru_link": "https://www.windguru.cz/station/15219"
+    }
+  },
+  "categories": [
+    {
+      "id": "not_kitable",
+      "label": "Not kitable",
+      "base_sustained_kn": 0
+    },
+    {
+      "id": "foilable",
+      "label": "Foilable",
+      "base_sustained_kn": 12
+    },
+    {
+      "id": "kitable",
+      "label": "Kitable",
+      "base_sustained_kn": 18
+    },
+    {
+      "id": "great",
+      "label": "Great day",
+      "base_sustained_kn": 22
+    },
+    {
+      "id": "awesome",
+      "label": "Awesome day",
+      "base_sustained_kn": 27
+    }
+  ],
+  "ground_truth": "highest category whose threshold the station 10-min average met for >= 2 daylight hours (not necessarily consecutive), with the wind inside the spot direction range",
+  "pattern_hypotheses": {
+    "h1_persistence": {
+      "description": "A day (or run of days) showing 15kn+ sustained that PERSISTS across multiple consecutive days within the same forecast run's outlook has a high probability of strengthening into a 20kn+ sustained day once AROME comes into range. Explicitly distinguished from a single isolated daytime spike in an otherwise calm stretch - the rider says those rapid one-day spikes often don't come to fruition and should be trusted less than multi-day persistence.",
+      "status": "see README hypothesis tracker"
+    },
+    "h2_long_range_escalation": {
+      "description": "A day (or short stretch) showing sustained wind >=20kn (sustained specifically, not gust-only) on long-range models 4-7+ days out is likely to translate into a genuinely windy day within about 1-2 days of the originally flagged date, even if the exact date/strength shifts.",
+      "date_window_days": 2,
+      "sustained_threshold_kn": 20,
+      "status": "see README hypothesis tracker"
+    },
+    "h3_run_trend": {
+      "description": "When the best-spot forecast for a day rises by 3kn or more over the previous 72h of runs, the day comes in at or above the latest forecast more often than when the forecast is flat. A fall of 3kn or more means it comes in below.",
+      "feature": "delta of best-spot rep_sustained_kn across forecast_days runs over 72h; archive version: ecmwf_ifs025 previous_runs lead_day 4 -> 1 for the same valid hours",
+      "test": "mean(station - latest forecast kn) and mean(label idx - baseline idx) per trend class, with n",
+      "status": "see README hypothesis tracker"
+    },
+    "h4_models_underread": {
+      "description": "Models, IFS especially, under-read sustained wind at Greatstone (station above forecast), at all speeds and not only from 22kn as in user_calibration.ifs_22kn_rule.",
+      "feature": "station - forecast per model, spot, lead_day, direction sector and speed bin (forecast_archive previous_runs joined to v_station_hourly)",
+      "test": "mean bias with n per bin; supported if station - forecast >= +1.5kn with n >= 100 daylight hours at that spot/model/lead",
+      "status": "see README hypothesis tracker"
+    },
+    "h5_live_nowcast": {
+      "description": "If the station runs 2kn or more above the morning AROME run in the early hours (from 03:00 local), the rest of the daylight hours also come in above AROME.",
+      "feature": "mean(station - AROME) 03:00 to 08:00 local, from the latest AROME run initialised before 03:00",
+      "test": "correlation and sign agreement with mean(station - AROME) over the rest of daylight, per spot, with n days",
+      "status": "see README hypothesis tracker"
+    },
+    "h6_model_disagreement": {
+      "description": "When models disagree (daylight max spread of 5kn or more across models), the day is harder to call. The baseline's Brier score gets worse, and the outcome lands 2+ categories off more often.",
+      "feature": "cross-model spread of daylight max wind (forecast_hourly latest run per model); ensemble speed_sd and dir_spread",
+      "test": "Brier and 2+-category miss rate by spread bin",
+      "status": "see README hypothesis tracker"
+    },
+    "h7_front_or_low": {
+      "description": "An approaching front or low (IFS shows a 4hPa+ fall in 12h, or min MSLP of 1000hPa or less, on the day) brings more wind than the models show.",
+      "feature": "max 12h MSLP fall and min MSLP on the day, ecmwf_ifs025",
+      "test": "mean(station - forecast kn) by class, with n",
+      "status": "see README hypothesis tracker"
+    }
+  }
+}
